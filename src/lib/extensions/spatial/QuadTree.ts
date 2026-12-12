@@ -4,8 +4,13 @@ export interface Bounds2D { x: number; y: number; w: number; h: number }
 
 type Entry<T> = { point: [number, number]; data: T };
 
+// Points that can't be separated (e.g. several at the same position) stay together
+// in a leaf at this depth instead of subdividing until the cells shrink to zero.
+const MAX_DEPTH = 16;
+
 export class QuadTree<T = unknown> implements SpatialIndex<T> {
   private points: Entry<T>[] = [];
+  private depth = 0;
   private children: [QuadTree<T>, QuadTree<T>, QuadTree<T>, QuadTree<T>] | null = null;
 
   constructor(
@@ -16,7 +21,7 @@ export class QuadTree<T = unknown> implements SpatialIndex<T> {
   insert(point: number[], data: T): void {
     if (!this.contains(point[0], point[1])) return;
     if (!this.children) {
-      if (this.points.length < this.capacity) {
+      if (this.points.length < this.capacity || this.depth >= MAX_DEPTH) {
         this.points.push({ point: [point[0], point[1]], data });
         return;
       }
@@ -82,6 +87,7 @@ export class QuadTree<T = unknown> implements SpatialIndex<T> {
       new QuadTree({ x: x + hw, y: y + hh, w: hw, h: hh }, cap), // SE
       new QuadTree({ x,         y: y + hh, w: hw, h: hh }, cap), // SW
     ];
+    for (const c of this.children) c.depth = this.depth + 1;
     for (const e of this.points) for (const c of this.children) c.insert(e.point, e.data);
     this.points = [];
   }
