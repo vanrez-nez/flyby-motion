@@ -120,6 +120,15 @@ describe('QuadTree specifics', () => {
     qt.insert([200, 200], 'outside');
     expect(qt.query([200, 200], 10)).toHaveLength(0);
   });
+
+  it('holds more than capacity points at the same position', () => {
+    const qt = new QuadTree<number>({ x: 0, y: 0, w: 100, h: 100 }, 2);
+    for (let i = 0; i < 5; i++) qt.insert([50, 50], i);
+    qt.insert([10, 10], 99);
+    expect(qt.query([50, 50], 1).sort()).toEqual([0, 1, 2, 3, 4]);
+    expect(qt.remove([50, 50], 3)).toBe(true);
+    expect(qt.query([50, 50], 100).sort((a, b) => a - b)).toEqual([0, 1, 2, 4, 99]);
+  });
 });
 
 // ─── Octree ───────────────────────────────────────────────────────────────────
@@ -156,6 +165,15 @@ describe('Octree specifics', () => {
     ot.insert([10, 80, 10], 3);
     ot.remove([10, 80, 10], 3);
     expect(ot.query([50, 50, 50], 100)).toHaveLength(2);
+  });
+
+  it('holds more than capacity points at the same position', () => {
+    const ot = new Octree<number>({ x: 0, y: 0, z: 0, w: 100, h: 100, d: 100 }, 2);
+    for (let i = 0; i < 5; i++) ot.insert([50, 50, 50], i);
+    ot.insert([10, 10, 10], 99);
+    expect(ot.query([50, 50, 50], 1).sort()).toEqual([0, 1, 2, 3, 4]);
+    expect(ot.remove([50, 50, 50], 3)).toBe(true);
+    expect(ot.query([50, 50, 50], 100).sort((a, b) => a - b)).toEqual([0, 1, 2, 4, 99]);
   });
 });
 
